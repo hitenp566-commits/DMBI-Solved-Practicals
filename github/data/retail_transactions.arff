@@ -1,0 +1,20 @@
+@relation retail_transactions
+
+@attribute bread {yes,no}
+@attribute milk {yes,no}
+@attribute butter {yes,no}
+@attribute eggs {yes,no}
+@attribute cheese {yes,no}
+@attribute cereal {yes,no}
+
+@data
+yes,yes,yes,no,no,no
+yes,yes,no,yes,no,no
+yes,no,yes,yes,no,no
+yes,yes,yes,yes,no,no
+no,yes,yes,no,yes,no
+yes,yes,no,no,yes,yes
+no,yes,yes,yes,yes,no
+yes,yes,yes,no,no,yes
+yes,no,no,yes,yes,no
+yes,yes,yes,no,yes,no

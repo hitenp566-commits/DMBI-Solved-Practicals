@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMBI Winter 2024 — Solved Practicals</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#58657a;--accent:#275dad;--line:#dce3ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Arial}
+header{background:#142947;color:white;padding:34px max(22px,calc((100% - 1100px)/2))}
+header h1{margin:0 0 8px;font-size:clamp(25px,4vw,38px)}header p{margin:0;color:#dbe7f8}
+.wrap{max-width:1100px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px}
+nav,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}
+nav{padding:18px;height:max-content;position:sticky;top:14px}nav strong{display:block;margin-bottom:10px}
+nav a{display:block;padding:7px 9px;color:var(--accent);text-decoration:none;border-radius:7px;font-size:14px}nav a:hover{background:#edf3ff}
+main{min-width:0}.panel{padding:22px;margin-bottom:18px}.panel h2{margin:0 0 12px;color:#163c70}.panel h3{margin-top:20px;color:#234b7c}
+.note{background:#fff6df;border-left:4px solid #d69a20;padding:12px 14px;border-radius:6px}
+pre{background:#101827;color:#e5edf8;padding:15px;border-radius:9px;overflow:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:8px;text-align:left}th{background:#edf2f9}
+.diagram{overflow:auto;background:#fbfcff;border:1px solid var(--line);padding:12px;border-radius:10px}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}nav{position:static}nav a{display:inline-block;margin:2px}}
+</style></head><body>
+<header><h1>Data Mining & Business Intelligence</h1><p>Winter 2024 · Complete practical solutions and implementation guide</p></header>
+<div class="wrap"><nav><strong>Practical index</strong>
+<a href="#p1">01 · Applications of data mining</a><a href="#p2">02 · Data warehouse & OLAP</a>
+<a href="#p3">03 · Normalization</a><a href="#p4">04 · Binning</a><a href="#p5">05 · Linear regression</a>
+<a href="#p6">06 · Apriori (WEKA)</a><a href="#p7">07 · FP-Growth (WEKA)</a><a href="#p8">08 · K-means</a>
+<a href="#p9">09 · K-medoids (PAM)</a><a href="#p10">10 · Hierarchical clustering</a><a href="#files">Files & execution</a></nav>
+<main>
+<section class="panel"><h2>Before you submit</h2><div class="note"><b>Dataset note:</b> The provided PDF includes exact sample data only for Practicals 3 and 4. It does not include the regression dataset for Practical 5, transaction data for Practicals 6–7, or a specific dataset for Practicals 8–9. The demonstrations below use Iris for Practical 5 and 8–10, plus a sample retail transaction dataset for WEKA. Replace these if your faculty has supplied datasets separately.</div></section>
+
+<section class="panel" id="p1"><h2>Practical 1 — Applications of Data Mining</h2>
+<h3>1. Mining Time-Series Data</h3><p>Time-series mining discovers patterns from observations recorded over time, such as hourly electricity demand, daily stock prices, or monthly sales. Common patterns include trend (long-term direction), seasonality (repeating pattern), cycles, and unusual observations (anomalies).</p><p><b>Methods:</b> moving averages, exponential smoothing, regression, ARIMA, clustering, and anomaly detection.</p><p><b>Applications:</b> demand forecasting, predictive maintenance, weather analysis, financial forecasting, and patient-monitoring systems.</p>
+<h3>2. Social Network Mining</h3><p>Social network mining analyses relationships among users, groups, and organizations. A network is represented as a graph: vertices represent people or entities, and edges represent relationships or interactions.</p><p><b>Methods:</b> community detection, centrality analysis, link prediction, influence analysis, and sentiment analysis.</p><p><b>Applications:</b> identifying communities, detecting spam or fake accounts, recommending connections, and understanding information spread. Privacy, consent, and bias are important concerns.</p>
+<h3>3. Recommendation Systems in Retail</h3><p>Recommendation systems suggest products a customer may prefer. Collaborative filtering uses behaviour of similar users or items; content-based filtering uses product/customer attributes; hybrid systems combine both.</p><p><b>Applications:</b> “customers also bought” suggestions, personalized home pages, cross-selling, and product discovery. Challenges include cold-start users/items, sparse data, popularity bias, and privacy.</p>
+<h3>4. Web Mining</h3><p>Web mining extracts useful information from web content, hyperlinks, and usage logs. Web content mining analyses page text/media; web structure mining analyses links; web usage mining analyses browsing and clickstream behaviour.</p><p><b>Applications:</b> search engines, website personalization, traffic analysis, fraud detection, and improving website navigation.</p>
+<h3>5. Text Mining</h3><p>Text mining discovers information from unstructured text such as reviews, emails, reports, and social posts. A typical workflow includes cleaning, tokenization, stop-word removal, stemming/lemmatization, feature extraction, and modelling.</p><p><b>Methods/applications:</b> sentiment analysis, topic modelling, document classification, entity extraction, spam detection, and customer-feedback analysis.</p>
+<h3>Conclusion</h3><p>Data mining converts large volumes of raw data into patterns and actionable knowledge. The appropriate technique depends on the data type and the problem being solved.</p></section>
+
+<section class="panel" id="p2"><h2>Practical 2 — Snowflake Schema and OLAP</h2>
+<p><b>Fact table:</b> Fact_Student_Performance contains foreign keys Student_ID, Course_ID, Semester_ID, Instructor_ID and measures Count and Avg_Grade. At the lowest grain, one row represents a student-course-semester-instructor combination; Count is 1 and Avg_Grade is that student's actual grade. At aggregated levels, Avg_Grade must be calculated as a weighted average using Count.</p>
+<h3>(a) Snowflake schema (one valid hierarchy design)</h3>
+<div class="diagram"><svg width="760" height="390" viewBox="0 0 760 390" role="img" aria-label="Snowflake schema diagram">
+<g fill="#eaf1fc" stroke="#3565a5" stroke-width="1.5"><rect x="280" y="135" width="200" height="120" rx="9"/><rect x="20" y="20" width="145" height="55" rx="7"/><rect x="20" y="100" width="145" height="55" rx="7"/><rect x="20" y="180" width="145" height="55" rx="7"/><rect x="20" y="260" width="145" height="55" rx="7"/><rect x="590" y="20" width="145" height="55" rx="7"/><rect x="590" y="100" width="145" height="55" rx="7"/><rect x="590" y="180" width="145" height="55" rx="7"/><rect x="590" y="260" width="145" height="55" rx="7"/></g>
+<g fill="#172033" font-size="13" text-anchor="middle"><text x="380" y="160" font-weight="bold">FACT: Student_Performance</text><text x="380" y="183">Student_ID · Course_ID</text><text x="380" y="204">Semester_ID · Instructor_ID</text><text x="380" y="225">Count · Avg_Grade</text>
+<text x="92" y="43">Student</text><text x="92" y="60">dimension</text><text x="92" y="123">Course</text><text x="92" y="140">dimension</text><text x="92" y="203">Semester</text><text x="92" y="220">dimension</text><text x="92" y="283">Instructor</text><text x="92" y="300">dimension</text>
+<text x="662" y="43">Major / Status</text><text x="662" y="60">student hierarchy</text><text x="662" y="123">Department</text><text x="662" y="140">course hierarchy</text><text x="662" y="203">Year</text><text x="662" y="220">semester hierarchy</text><text x="662" y="283">Department</text><text x="662" y="300">instructor hierarchy</text></g>
+<g stroke="#64748b" stroke-width="1.5" fill="none"><path d="M165 47 L280 160 M165 127 L280 180 M165 207 L280 205 M165 287 L280 225 M480 160 L590 47 M480 180 L590 127 M480 205 L590 207 M480 225 L590 287"/></g></svg></div>
+<p>Each dimension is normalized into related hierarchy tables. For example: Student → Major → Status → University; Course → Department → College → University; Semester → Year → Academic_Year; Instructor → Department → College → University. The exact hierarchy tables can be adjusted to match the university's actual structure.</p>
+<h3>(b) OLAP operations to list average grade of CS courses for each student</h3><ol><li>Start with base cuboid [student, course, semester, instructor].</li><li><b>Slice/Dice:</b> select courses whose department/subject is Computer Science (CS).</li><li><b>Roll-up:</b> aggregate Semester to All if the result should cover all semesters; aggregate Instructor to All if instructor-wise detail is not required.</li><li><b>Roll-up:</b> aggregate Course to the CS course group, while retaining Student at the required detail.</li><li>Group by Student and compute weighted average grade: Σ(Avg_Grade × Count) / ΣCount.</li><li>Display Student and the resulting average grade.</li></ol>
+<h3>(c) Number of cuboids</h3><p>Each of four dimensions has five levels. Number of cuboids = 5 × 5 × 5 × 5 = <b>625 cuboids</b>, including base and apex.</p></section>
+
+<section class="panel" id="p3"><h2>Practical 3 — Data Normalization</h2><p>Dataset: 10, 12, 3, 6, 5, 25, 17, 100, 1000, 98, 11, 27, 78, 33, 9, 18, 23, 44, 690, 200.</p>
+<h3>Formulas</h3><ul><li>Min-max [0,1]: x′ = (x − min) / (max − min)</li><li>Min-max [−1,1]: x′ = −1 + 2(x − min)/(max − min)</li><li>Z-score: x′ = (x − μ)/σ, using population standard deviation here.</li><li>Decimal scaling: x′ = x / 10ʲ, where j is the smallest integer making max(|x′|) &lt; 1. Here max is 1000, so j = 4.</li></ul>
+<p>For this dataset, min = 3, max = 1000, mean = 120.45, population standard deviation ≈ 239.43. The complete output table is generated by the supplied Python script, avoiding rounding errors from manual transcription.</p>
+<pre><code>import numpy as np
+x = np.array([10,12,3,6,5,25,17,100,1000,98,11,27,78,33,9,18,23,44,690,200], dtype=float)
+a = (x-x.min())/(x.max()-x.min())       # [0,1]
+b = -1 + 2*a                            # [-1,1]
+c = (x-x.mean())/x.std(ddof=0)          # z-score
+j = len(str(int(np.max(np.abs(x)))))
+d = x/(10**j)                           # decimal scaling</code></pre></section>
+
+<section class="panel" id="p4"><h2>Practical 4 — Binning for Data Smoothing</h2><p>Sorted dataset has 27 values. With 3 equi-depth bins, each bin contains 9 values.</p>
+<table><tr><th>Bin</th><th>Values</th><th>Mean</th><th>Median</th></tr>
+<tr><td>1</td><td>13, 15, 16, 16, 19, 20, 20, 21, 22</td><td>18</td><td>19</td></tr>
+<tr><td>2</td><td>22, 25, 25, 25, 25, 30, 33, 33, 35</td><td>28.11</td><td>25</td></tr>
+<tr><td>3</td><td>35, 35, 35, 36, 40, 45, 46, 52, 70</td><td>43.78</td><td>40</td></tr></table>
+<h3>(a) Smoothing by bin means</h3><p>Replace every value in a bin by that bin's mean: Bin 1 → 18; Bin 2 → 28.11; Bin 3 → 43.78.</p>
+<h3>(b) Smoothing by bin medians</h3><p>Replace every value in a bin by its median: Bin 1 → 19; Bin 2 → 25; Bin 3 → 40.</p>
+<h3>(c) Smoothing by bin boundaries</h3><p>Replace each value by the closest of the bin's minimum and maximum values. If distances are equal, either boundary may be selected consistently.</p>
+<pre><code>import numpy as np
+x = np.array([13,15,16,16,19,20,20,21,22,22,25,25,25,25,30,33,33,35,35,35,35,36,40,45,46,52,70])
+bins = [x[i:i+9] for i in range(0, 27, 9)]
+for b in bins:
+    mean_smooth = np.full(len(b), b.mean())
+    median_smooth = np.full(len(b), np.median(b))
+    boundary_smooth = [b[0] if abs(v-b[0]) &lt;= abs(v-b[-1]) else b[-1] for v in b]
+    print(b, mean_smooth, median_smooth, boundary_smooth)</code></pre></section>
+
+<section class="panel" id="p5"><h2>Practical 5 — Linear Regression</h2><p>Since no separate regression dataset is attached to the practical sheet, this demonstration uses the Iris dataset. Predictor X = petal width; target Y = petal length. Linear regression fits Y = b₀ + b₁X by minimizing the sum of squared errors.</p>
+<pre><code>from sklearn.datasets import load_iris
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+iris = load_iris(as_frame=True)
+X = iris.data[["petal width (cm)"]]
+y = iris.data["petal length (cm)"]
+model = LinearRegression().fit(X, y)
+pred = model.predict(X)
+print("Intercept:", model.intercept_)
+print("Slope:", model.coef_[0])
+print("R2:", r2_score(y, pred))
+print("MSE:", mean_squared_error(y, pred))</code></pre>
+<p><b>Interpretation:</b> The slope estimates the expected change in petal length for a one-centimetre increase in petal width. R² measures the proportion of target variance explained by the fitted linear model; MSE measures average squared prediction error.</p></section>
+
+<section class="panel" id="p6"><h2>Practical 6 — Apriori Algorithm (WEKA)</h2><p>Apriori discovers frequent itemsets and association rules. It uses the downward-closure property: if an itemset is frequent, all its non-empty subsets must also be frequent. It expands candidate itemsets level by level and prunes candidates whose subsets are infrequent.</p><p><b>Measures:</b> Support(A → B) = transactions containing A ∪ B / total transactions. Confidence(A → B) = support(A ∪ B) / support(A). Lift = confidence(A → B) / support(B).</p>
+<h3>WEKA steps</h3><ol><li>Open WEKA Explorer → Preprocess → Open file.</li><li>Load <code>data/retail_transactions.arff</code>.</li><li>Open Associate and choose <code>weka.associations.Apriori</code>.</li><li>Configure minimum support and confidence / number of rules, then click Start.</li><li>Record the frequent itemsets and association rules displayed in the output panel.</li></ol><p class="note">The supplied ARFF is a small demonstration dataset created because the PDF does not include a transaction file. WEKA's exact rules depend on its support/confidence settings and version.</p></section>
+
+<section class="panel" id="p7"><h2>Practical 7 — FP-Growth Algorithm (WEKA)</h2><p>FP-Growth mines frequent patterns without generating large candidate sets like Apriori. It scans the transaction database to find item frequencies, orders frequent items by descending frequency, builds an FP-tree, and mines conditional pattern bases and conditional FP-trees.</p><h3>WEKA steps</h3><ol><li>Load the same <code>retail_transactions.arff</code> file in WEKA Explorer.</li><li>Open Associate → Choose → <code>weka.associations.FPGrowth</code>, if available in the installed WEKA version.</li><li>Set minimum support and rule-related parameters, then click Start.</li><li>Capture the generated frequent patterns/rules and parameter settings.</li></ol><p class="note">Some WEKA distributions may not expose FP-Growth by default. Check the installed package/version and install the relevant association-rule package if the option is absent. Do not report invented output: use the actual output generated by your WEKA installation.</p></section>
+
+<section class="panel" id="p8"><h2>Practical 8 — K-means Clustering</h2><p>K-means partitions n observations into k clusters. It assigns each point to the nearest centroid, recomputes each centroid as the mean of assigned points, and repeats until assignments/centroids stabilize.</p><h3>Algorithm</h3><ol><li>Choose k initial centroids.</li><li>Assign each data point to its nearest centroid.</li><li>Recalculate each centroid as the mean of its cluster.</li><li>Repeat assignment and update until convergence.</li></ol><p><b>Demonstration:</b> Iris dataset, 4 numeric features, standardized, k = 3. Standardization is important because features have different scales.</p>
+<pre><code>from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+iris = load_iris()
+X = StandardScaler().fit_transform(iris.data)
+model = KMeans(n_clusters=3, random_state=42, n_init=10)
+labels = model.fit_predict(X)
+print("Cluster labels:", labels)
+print("Silhouette:", silhouette_score(X, labels))</code></pre></section>
+
+<section class="panel" id="p9"><h2>Practical 9 — K-medoids (PAM) Clustering</h2><p>K-medoids is similar to K-means, but each cluster centre (medoid) is an actual observation. PAM (Partitioning Around Medoids) starts with k medoids, assigns points to the nearest medoid, tests swaps between medoids and non-medoids to reduce total dissimilarity, and stops when no swap improves the objective.</p><p><b>Difference:</b> K-means uses the mean and is sensitive to outliers; K-medoids uses representative data points and is generally more robust to outliers, though it can be computationally more expensive.</p><p><b>Demonstration:</b> standardized Iris dataset, k = 3. Install <code>scikit-learn-extra</code> for the optional implementation.</p>
+<pre><code>from sklearn_extra.cluster import KMedoids
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score
+X = StandardScaler().fit_transform(load_iris().data)
+model = KMedoids(n_clusters=3, random_state=42, method="pam")
+labels = model.fit_predict(X)
+print("Medoid indices:", model.medoid_indices_)
+print("Silhouette:", silhouette_score(X, labels))</code></pre></section>
+
+<section class="panel" id="p10"><h2>Practical 10 — Hierarchical Clustering</h2><p>Hierarchical clustering builds a hierarchy of clusters. Agglomerative clustering is bottom-up: begin with each observation as a separate cluster and repeatedly merge the closest clusters. Divisive clustering is top-down and starts with one cluster.</p><p><b>Linkage methods:</b> single linkage uses the minimum pairwise distance; complete linkage uses the maximum; average linkage uses the average pairwise distance; Ward linkage merges clusters to minimize the increase in within-cluster variance.</p><p><b>Demonstration:</b> Iris dataset, standardized features, agglomerative Ward linkage, 3 clusters.</p>
+<pre><code>from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import silhouette_score
+X = StandardScaler().fit_transform(load_iris().data)
+model = AgglomerativeClustering(n_clusters=3, linkage="ward")
+labels = model.fit_predict(X)
+print("Cluster labels:", labels)
+print("Silhouette:", silhouette_score(X, labels))</code></pre>
+<p>For a visual record, plot any two standardized features and colour points by their cluster labels. The Python script generates the practical 10 scatter plot.</p></section>
+
+<section class="panel" id="files"><h2>Files & execution</h2><ul><li><a href="code/dmbi_practicals.py">Download/view Python implementation</a></li><li><a href="data/retail_transactions.arff">Download WEKA retail dataset</a></li><li><a href="README.md">Setup and execution instructions</a></li></ul><p>To publish this website: upload the extracted folder contents to a GitHub repository, open Settings → Pages, select Deploy from a branch, choose the main branch and root folder, and save. GitHub will provide a public Pages URL after deployment.</p></section>
+</main></div><footer>DMBI Winter 2024 · Solved practical reference</footer></body></html>
